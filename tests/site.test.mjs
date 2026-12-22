@@ -110,7 +110,7 @@ test('about content', () => {
   assert.match(pages.en, /<h1[^>]*>About Me<\/h1>/);
   assert.match(pages.ca, /<h1[^>]*>Sobre mi<\/h1>/);
   assert.match(pages.en, /<title>Alex Malo/);
-  assert.match(pages.en, /class="tagline"[^>]*>Data scientist, increasingly focused on technical AI Safety research\./);
+  assert.match(pages.en, /class="tagline"[^>]*>Data scientist committed to AI Safety</);
   assert.ok(pages.en.includes('Hi! I’m Alex, a data scientist based in Barcelona'));
   assert.ok(pages.ca.includes('Hola! Soc l’Alex'));
   // Links in each language point to that language's version where one exists.
@@ -122,6 +122,7 @@ test('about content', () => {
 
 test('manifesto below the About text', () => {
   assert.match(pages.en, /<h2[^>]*>Why I care about AI Safety<\/h2>/);
+  assert.ok(pages.en.includes('Written in October 2026'));
   assert.match(pages.ca, /<h2[^>]*>Per què m’importa la seguretat de la IA<\/h2>/);
   for (const page of Object.values(pages)) {
     const section = page.match(/<section class="manifesto"[\s\S]*?<\/section>/)?.[0] ?? '';

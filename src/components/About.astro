@@ -29,6 +29,7 @@ const photo = Object.values(found)[0]?.default;
       {t.about.map((p) => <p set:html={p} />)}
       <section class="manifesto" aria-labelledby="manifesto-title">
         <h2 id="manifesto-title">{t.manifestoTitle}</h2>
+        {'manifestoDate' in t && <p class="tagline">{t.manifestoDate}</p>}
         {t.manifesto.map((p) => <p set:html={p} />)}
       </section>
     </div>
