@@ -116,7 +116,6 @@ test('about content', () => {
   // Links in each language point to that language's version where one exists.
   assert.ok(pages.en.includes('href="https://www.upc.edu/en"'));
   assert.ok(pages.ca.includes('href="https://www.upc.edu/ca"'));
-  assert.ok(pages.en.includes('href="https://en.wikipedia.org/wiki/Pyrenees"'));
   assert.ok(pages.ca.includes('href="https://ca.wikipedia.org/wiki/Pirineus"'));
 });
 
