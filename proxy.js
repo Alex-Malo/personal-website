@@ -1,6 +1,7 @@
 // Sends visitors of the bare domain to /ca/ or /en/ based on their browser language.
 // Vercel runs this only for "/" (see "proxy" in vercel.json); every other request is a static file.
 
+// Spanish is left out on purpose: those browsers get English first and can switch to /es/ in the menu.
 const SUPPORTED = ['en', 'ca'];
 const FALLBACK = 'en';
 

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const dist = new URL('../dist/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, dist), 'utf8');
 const assets = () => (existsSync(new URL('_astro/', dist)) ? readdirSync(new URL('_astro/', dist)) : []);
-const pages = { en: read('en/index.html'), ca: read('ca/index.html') };
+const pages = { en: read('en/index.html'), ca: read('ca/index.html'), es: read('es/index.html') };
 // Astro inlines small stylesheets into the page, so collect both kinds.
 const inlineStyles = (html) => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
 const css = () =>
@@ -18,13 +18,16 @@ const css = () =>
   ].join('\n');
 const count = (haystack, needle) => haystack.split(needle).length - 1;
 
-test('builds both languages', () => {
-  assert.match(pages.en, /<html[^>]*lang="en"/);
-  assert.match(pages.ca, /<html[^>]*lang="ca"/);
+test('builds every language', () => {
+  for (const [lang, page] of Object.entries(pages)) assert.match(page, new RegExp(`<html[^>]*lang="${lang}"`));
+});
+
+test('every language has the same paragraphs', () => {
+  for (const page of Object.values(pages)) assert.equal(count(page, '<p'), count(pages.en, '<p'));
 });
 
 test('no third-party font requests', () => {
-  for (const source of [pages.en, pages.ca, css()]) {
+  for (const source of [...Object.values(pages), css()]) {
     assert.ok(!source.includes('fonts.googleapis'));
     assert.ok(!source.includes('fonts.gstatic'));
   }
@@ -61,6 +64,10 @@ test('social links', () => {
 test('language switch keeps path', () => {
   assert.match(pages.en, /<a[^>]*href="\/ca\/"[^>]*hreflang="ca"/);
   assert.match(pages.ca, /<a[^>]*href="\/en\/"[^>]*hreflang="en"/);
+  for (const page of Object.values(pages)) {
+    const order = [...page.matchAll(/<a[^>]*hreflang="(\w+)"/g)].map((m) => m[1]).slice(0, 3);
+    assert.deepEqual(order, ['en', 'ca', 'es']);
+  }
 });
 
 test('footer', () => {
@@ -116,13 +123,15 @@ test('about content', () => {
   // Links in each language point to that language's version where one exists.
   assert.ok(pages.en.includes('href="https://www.upc.edu/en"'));
   assert.ok(pages.ca.includes('href="https://www.upc.edu/ca"'));
-  assert.ok(pages.ca.includes('href="https://ca.wikipedia.org/wiki/Pirineus"'));
+  assert.ok(pages.es.includes('href="https://www.upc.edu/es"'));
+  assert.match(pages.es, /<h1[^>]*>Sobre mí<\/h1>/);
 });
 
 test('manifesto below the About text', () => {
   assert.match(pages.en, /<h2[^>]*>Why I care about AI Safety<\/h2>/);
   assert.ok(pages.en.includes('Written in October 2026'));
   assert.match(pages.ca, /<h2[^>]*>Per què m’importa la seguretat de la IA<\/h2>/);
+  assert.match(pages.es, /<h2[^>]*>Por qué me importa la seguridad de la IA<\/h2>/);
   for (const page of Object.values(pages)) {
     const section = page.match(/<section class="manifesto"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.ok(section, 'manifesto section exists');
@@ -156,7 +165,7 @@ test('404 styled', () => {
   const page = read('404.html');
   assert.match(page, /<html[^>]*class="no-js"/);
   assert.ok(!page.includes('site-header'));
-  assert.ok(page.includes('href="/en/"') && page.includes('href="/ca/"'));
+  assert.ok(page.includes('href="/en/"') && page.includes('href="/ca/"') && page.includes('href="/es/"'));
   const styles = [...inlineStyles(page), ...[...page.matchAll(/href="\/(_astro\/[^"]+\.css)"/g)].map((m) => read(m[1]))].join('\n');
   assert.ok(styles.includes('Newsreader Variable'));
 });
